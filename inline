@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Registration Form</title>
+
+<style>
+
+*{
+box-sizing:border-box;
+font-family:Segoe UI, Arial;
+margin:0;
+padding:0;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e3a8a);
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:10px;
+width:420px;
+box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+h2{
+text-align:center;
+margin-bottom:20px;
+color:#1e293b;
+}
+
+label{
+font-weight:600;
+margin-top:10px;
+display:block;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:5px;
+border-radius:6px;
+border:1px solid #ccc;
+font-size:14px;
+}
+
+.error{
+color:red;
+font-size:12px;
+height:14px;
+}
+
+.password-box{
+position:relative;
+width:100%;
+}
+
+.password-box input{
+width:100%;
+padding:10px;
+padding-right:45px;
+}
+
+.toggle{
+position:absolute;
+right:5px;
+top:5px;
+height:34px;
+width:34px;
+background:#2563eb;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+.strength{
+height:16px;
+background:#e5e7eb;
+border-radius:8px;
+margin-top:8px;
+overflow:hidden;
+}
+
+.strength div{
+height:100%;
+width:0%;
+transition:width 0.3s ease;
+}
+
+.strengthText{
+font-size:14px;
+margin-top:6px;
+font-weight:600;
+}
+
+button{
+width:100%;
+margin-top:15px;
+padding:10px;
+border:none;
+border-radius:6px;
+background:#16a34a;
+color:white;
+font-size:15px;
+cursor:pointer;
+}
+
+button:hover{
+background:#15803d;
+}
+
+.viewBtn{
+background:#1e293b;
+}
+
+.success{
+color:green;
+font-size:14px;
+text-align:center;
+margin-top:10px;
+}
+
+.tableContainer{
+margin-top:20px;
+max-height:200px;
+overflow:auto;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+font-size:13px;
+}
+
+table th,table td{
+border:1px solid #ccc;
+padding:6px;
+text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>User Registration</h2>
+
+<form id="form">
+
+<label>Name</label>
+<input type="text" id="name">
+<div class="error" id="nameError"></div>
+
+<label>Email</label>
+<input type="email" id="email">
+<div class="error" id="emailError"></div>
+
+<label>Phone</label>
+<input type="text" id="phone">
+<div class="error" id="phoneError"></div>
+
+<label>Password</label>
+
+<div class="password-box">
+<input type="password" id="password">
+<button type="button" class="toggle" onclick="togglePassword()">👁</button>
+</div>
+
+<div class="strength">
+<div id="strengthBar"></div>
+</div>
+
+<div class="strengthText" id="strengthText"></div>
+
+<button type="submit">Register</button>
+
+<button type="button" class="viewBtn" onclick="showSubmissions()">View Submissions</button>
+
+</form>
+
+<div class="success" id="successMsg"></div>
+
+<div class="tableContainer" id="tableContainer"></div>
+
+</div>
+
+<script>
+
+const form=document.getElementById("form")
+
+const nameInput=document.getElementById("name")
+const emailInput=document.getElementById("email")
+const phoneInput=document.getElementById("phone")
+const passwordInput=document.getElementById("password")
+
+const strengthBar=document.getElementById("strengthBar")
+const strengthText=document.getElementById("strengthText")
+
+nameInput.addEventListener("input",validateName)
+emailInput.addEventListener("input",validateEmail)
+phoneInput.addEventListener("input",validatePhone)
+passwordInput.addEventListener("input",checkStrength)
+
+function validateName(){
+let name=nameInput.value.trim()
+if(name.length<3){
+document.getElementById("nameError").textContent="Minimum 3 characters required"
+return false
+}
+document.getElementById("nameError").textContent=""
+return true
+}
+
+function validateEmail(){
+let pattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/
+if(!pattern.test(emailInput.value)){
+document.getElementById("emailError").textContent="Invalid email"
+return false
+}
+document.getElementById("emailError").textContent=""
+return true
+}
+
+function validatePhone(){
+let pattern=/^[0-9]{10}$/
+if(!pattern.test(phoneInput.value)){
+document.getElementById("phoneError").textContent="Phone must be 10 digits"
+return false
+}
+document.getElementById("phoneError").textContent=""
+return true
+}
+
+function checkStrength(){
+
+let password=passwordInput.value
+let strength=0
+
+if(password.length>=6) strength++
+if(/[A-Z]/.test(password)) strength++
+if(/[0-9]/.test(password)) strength++
+if(/[^A-Za-z0-9]/.test(password)) strength++
+
+let percent=strength*25
+
+strengthBar.style.width=percent+"%"
+
+if(percent<=25){
+strengthBar.style.background="red"
+strengthText.textContent="Weak"
+}
+else if(percent<=50){
+strengthBar.style.background="orange"
+strengthText.textContent="Medium"
+}
+else if(percent<=75){
+strengthBar.style.background="yellow"
+strengthText.textContent="Strong"
+}
+else{
+strengthBar.style.background="green"
+strengthText.textContent="Very Strong"
+}
+
+}
+
+function togglePassword(){
+if(passwordInput.type==="password"){
+passwordInput.type="text"
+}else{
+passwordInput.type="password"
+}
+}
+
+form.addEventListener("submit",function(e){
+
+e.preventDefault()
+
+let validName=validateName()
+let validEmail=validateEmail()
+let validPhone=validatePhone()
+
+if(!(validName && validEmail && validPhone)){
+return
+}
+
+let submission={
+name:nameInput.value,
+email:emailInput.value,
+phone:phoneInput.value,
+password:passwordInput.value
+}
+
+let submissions=JSON.parse(localStorage.getItem("submissions")) || []
+submissions.push(submission)
+
+localStorage.setItem("submissions",JSON.stringify(submissions))
+
+document.getElementById("successMsg").textContent="Registration Saved"
+
+form.reset()
+strengthBar.style.width="0%"
+strengthText.textContent=""
+
+})
+
+function showSubmissions(){
+
+let submissions=JSON.parse(localStorage.getItem("submissions")) || []
+
+let html="<table><tr><th>Name</th><th>Email</th><th>Phone</th></tr>"
+
+submissions.forEach(user=>{
+html+=`<tr>
+<td>${user.name}</td>
+<td>${user.email}</td>
+<td>${user.phone}</td>
+</tr>`
+})
+
+html+="</table"
+
+document.getElementById("tableContainer").innerHTML=html
+
+}
+
+</script>
+
+</body>
+</html>
